@@ -79,8 +79,9 @@ for (const name of shots) {
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: DASHBOARD_CAPS }));
 
-const laneCount = (lane: string): number => radar.ledger.filter((l) => l.lane === lane).reduce((n, l) => n + l.count, 0);
+const laneCount = (key: string): number => radar.accounting.find((l) => l.key === key)?.count ?? 0;
 process.stdout.write(
-  `launch radar: ${snapshot.protocols.length} protocols in the universe: ${laneCount('live')} live set aside, ${laneCount('held out')} held out, ${board.length} ranked (${radar.watchlist_size} watchlist, ${radar.early_size} early)\n` +
+  `launch radar: ${snapshot.protocols.length} protocols in the universe: ${board.length} ranked (${laneCount('ranked-watchlist')} watchlist, ${laneCount('ranked-offlist')} off-list, ${laneCount('ranked-early')} early), ${laneCount('comps')} priced comps, ${laneCount('live-nocap')} token recorded no usable cap, ${laneCount('out-exchange') + laneCount('out-wrapped') + laneCount('out-versioned')} held out\n` +
+    `launch radar: value model walk-forward miss x${radar.value.wf_miss_x}, odds AUC ${radar.odds.auc_10fold}; worth farming ${radar.worth_farming.farm_now} farm now, ${radar.worth_farming.marginal} marginal, ${radar.worth_farming.skip} skip\n` +
     `launch radar: wrote board.json (${board.length} rows), data.js, dashboard/ (${pageFiles.length} files), screenshots/ (${shots.length} images) and dossier.json to ${out}\n`,
 );
